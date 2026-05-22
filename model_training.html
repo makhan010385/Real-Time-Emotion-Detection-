@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Training - Emotion Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body, html {
+            height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        .main-container {
+            height: calc(100vh - 56px);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .training-card {
+            border-radius: 10px;
+            border: none;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .training-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .progress-container {
+            display: none;
+        }
+        .spinner {
+            display: none;
+        }
+        .model-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 1rem;
+        }
+        .chart-container {
+            height: 250px;
+            margin: 1rem 0;
+        }
+        .navbar {
+            height: 56px;
+        }
+        .card-body {
+            padding: 0.75rem;
+        }
+        .card-header {
+            padding: 0.5rem 1rem;
+        }
+        .card-header h5 {
+            font-size: 1rem;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-smile text-primary"></i> Emotion Detection
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Home</a>
+                <a class="nav-link" href="/feature_engineering">Feature Engineering</a>
+                <a class="nav-link active" href="/train_model">Model Training</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <h1 class="text-center mb-5">
+            <i class="fas fa-robot text-warning"></i> MobileNet Model Training
+        </h1>
+
+        {% if training_complete %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <h5><i class="fas fa-check-circle"></i> Training Complete!</h5>
+            <p>Model has been successfully trained and saved as 'best_model.h5'</p>
+            <p><strong>Final Validation Accuracy: {{ "%.2f"|format(final_accuracy * 100) }}%</strong></p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <h5><i class="fas fa-exclamation-triangle"></i> Training Error</h5>
+            <p>{{ error }}</p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="model-info">
+                    <h5><i class="fas fa-info-circle"></i> Model Information</h5>
+                    <ul class="list-unstyled">
+                        <li><strong>Architecture:</strong> MobileNet + Custom Layers</li>
+                        <li><strong>Input Size:</strong> 48x48x3</li>
+                        <li><strong>Output Classes:</strong> 7 Emotions</li>
+                        <li><strong>Transfer Learning:</strong> ImageNet weights</li>
+                        <li><strong>Optimizer:</strong> Adam (lr=0.001)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card training-card">
+                    <div class="card-header bg-warning text-dark">
+                        <h5><i class="fas fa-cogs"></i> Training Configuration</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <strong>Batch Size:</strong> 32
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Epochs:</strong> 50 (with early stopping)
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Validation Split:</strong> 20%
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Data Augmentation:</strong> Enabled
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Callbacks:</strong> Checkpoint, Early Stopping
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if not training_complete %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5><i class="fas fa-play"></i> Start Training</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <p class="mb-3">Click the button below to start training the MobileNet model on your dataset.</p>
+                        <form method="POST" id="trainingForm">
+                            <button type="submit" class="btn btn-primary btn-lg" id="trainBtn">
+                                <i class="fas fa-rocket"></i> Start Training
+                            </button>
+                            <div class="spinner mt-3">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Training...</span>
+                                </div>
+                                <p class="mt-2">Training in progress... This may take several minutes.</p>
+                            </div>
+                        </form>
+                        <div class="progress-container mt-3">
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 100%">
+                                    Training Model...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if training_complete %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="fas fa-chart-line"></i> Training Accuracy</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="accuracyChart" class="chart-container"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h5><i class="fas fa-chart-line"></i> Training Loss</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="lossChart" class="chart-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card bg-light">
+                    <div class="card-header">
+                        <h5><i class="fas fa-trophy"></i> Training Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <h4 class="text-success">{{ "%.2f"|format(final_accuracy * 100) }}%</h4>
+                                <p class="text-muted">Final Validation Accuracy</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-info">MobileNet</h4>
+                                <p class="text-muted">Model Architecture</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-warning">7 Classes</h4>
+                                <p class="text-muted">Emotion Categories</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-primary">best_model.h5</h4>
+                                <p class="text-muted">Saved Model File</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <a href="/real_time_detection" class="btn btn-success btn-lg me-2">
+                    <i class="fas fa-video"></i> Test with Real-time Detection
+                </a>
+                <a href="/result_analysis" class="btn btn-info btn-lg">
+                    <i class="fas fa-chart-bar"></i> View Analysis
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-book"></i> Training Process Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Phase 1: Data Preparation</h6>
+                                <ul>
+                                    <li>Load dataset from directory structure</li>
+                                    <li>Apply data augmentation (rotation, flip, shift)</li>
+                                    <li>Split into training (80%) and validation (20%)</li>
+                                    <li>Create data generators for efficient loading</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Phase 2: Model Training</h6>
+                                <ul>
+                                    <li>Load MobileNet with ImageNet weights</li>
+                                    <li>Freeze base layers for transfer learning</li>
+                                    <li>Add custom classification head</li>
+                                    <li>Train with early stopping and model checkpointing</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <h6>Phase 3: Model Evaluation</h6>
+                                <ul>
+                                    <li>Monitor training and validation accuracy</li>
+                                    <li>Track loss curves for overfitting detection</li>
+                                    <li>Save best model based on validation accuracy</li>
+                                    <li>Generate training history plots</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Phase 4: Model Deployment</h6>
+                                <ul>
+                                    <li>Save trained model as 'best_model.h5'</li>
+                                    <li>Model ready for real-time inference</li>
+                                    <li>Can be loaded without retraining</li>
+                                    <li>Optimized for emotion detection tasks</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show loading spinner when training starts
+        document.getElementById('trainingForm').addEventListener('submit', function() {
+            document.getElementById('trainBtn').style.display = 'none';
+            document.querySelector('.spinner').style.display = 'block';
+            document.querySelector('.progress-container').style.display = 'block';
+        });
+
+        {% if training_complete %}
+        // Plot accuracy chart
+        var accuracyData = {{ accuracy_json|safe }};
+        Plotly.newPlot('accuracyChart', accuracyData.data, accuracyData.layout, {responsive: true});
+
+        // Plot loss chart
+        var lossData = {{ loss_json|safe }};
+        Plotly.newPlot('lossChart', lossData.data, lossData.layout, {responsive: true});
+        {% endif %}
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

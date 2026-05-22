@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feature Engineering - Emotion Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body, html {
+            height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        .main-container {
+            height: calc(100vh - 56px);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .feature-card {
+            border-radius: 10px;
+            border: none;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .feature-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .tech-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            font-size: 1.2rem;
+        }
+        .architecture-diagram {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            color: white;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .layer-box {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            padding: 0.5rem;
+            margin: 0.25rem 0;
+            text-align: center;
+        }
+        .navbar {
+            height: 56px;
+        }
+        .card-body {
+            padding: 0.75rem;
+        }
+        .card-header {
+            padding: 0.5rem 1rem;
+        }
+        .card-header h5 {
+            font-size: 1rem;
+            margin: 0;
+        }
+        .feature-card h6 {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .feature-card p {
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .feature-card ul {
+            font-size: 0.7rem;
+            padding-left: 0.5rem;
+        }
+        .feature-card li {
+            margin-bottom: 0.2rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-smile text-primary"></i> Emotion Detection
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Home</a>
+                <a class="nav-link" href="/dataset_overview">Dataset</a>
+                <a class="nav-link" href="/preprocessing">Preprocessing</a>
+                <a class="nav-link active" href="/feature_engineering">Feature Engineering</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="container-fluid my-2">
+            <h4 class="text-center mb-3">
+                <i class="fas fa-tools text-info"></i> Feature Engineering
+            </h4>
+
+            <div class="alert alert-light alert-sm py-2">
+                <h6 class="mb-1"><i class="fas fa-brain"></i> Deep Learning Feature Extraction</h6>
+                <p class="mb-0 small">MobileNet automatically extracts hierarchical features</p>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-2">
+                            <div class="tech-icon bg-success text-white">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <h5 class="small">Transfer Learning</h5>
+                            <p class="small mb-0">ImageNet pretrained weights</p>
+                            <ul class="list-unstyled text-start small mb-0">
+                                <li><i class="fas fa-check text-success"></i> Pretrained knowledge</li>
+                                <li><i class="fas fa-check text-success"></i> Faster convergence</li>
+                                <li><i class="fas fa-check text-success"></i> Better accuracy</li>
+                                <li><i class="fas fa-check text-success"></i> Reduced training time</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-2">
+                            <div class="tech-icon text-warning">
+                                <i class="fas fa-cube"></i>
+                            </div>
+                            <h5 class="small">Depthwise Separable</h5>
+                            <p class="small mb-0">Efficient convolution operations</p>
+                            <ul class="list-unstyled text-start small mb-0">
+                                <li><i class="fas fa-check text-success"></i> Reduced parameters</li>
+                                <li><i class="fas fa-check text-success"></i> Faster inference</li>
+                                <li><i class="fas fa-check text-success"></i> Lower memory usage</li>
+                                <li><i class="fas fa-check text-success"></i> Mobile-friendly</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="architecture-diagram">
+                <h5 class="text-center mb-3">MobileNet Architecture</h5>
+                
+                <div class="layer-box">
+                    <h6 class="small"><i class="fas fa-image"></i> Input Layer</h6>
+                    <small>48x48x3 RGB Image</small>
+                </div>
+                
+                <div class="text-center my-1">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+                
+                <div class="layer-box">
+                    <h6 class="small"><i class="fas fa-filter"></i> MobileNet Base</h6>
+                    <small>Pretrained Convolutional Layers (Frozen)</small>
+                </div>
+                
+                <div class="text-center my-1">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+                
+                <div class="layer-box">
+                    <h6 class="small"><i class="fas fa-compress"></i> Global Average Pooling</h6>
+                    <small>Reduces spatial dimensions</small>
+                </div>
+                
+                <div class="text-center my-1">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+                
+                <div class="layer-box">
+                    <h6 class="small"><i class="fas fa-brain"></i> Dense Layers (Custom)</h6>
+                    <small>256 → 128 → 7 neurons</small>
+                </div>
+                
+                <div class="text-center my-1">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+                
+                <div class="layer-box">
+                    <h6 class="small"><i class="fas fa-smile"></i> Output Layer</h6>
+                    <small>7 neurons (Softmax activation)</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-2 mt-2">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-header p-2">
+                    <h5 class="mb-0"><i class="fas fa-cogs"></i> Implementation Details</h5>
+                </div>
+                <div class="card-body p-2">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="small mb-1">Model Configuration</h6>
+                            <ul class="small mb-0">
+                                <li><strong>Base:</strong> MobileNet (ImageNet weights)</li>
+                                <li><strong>Input:</strong> 48x48x3</li>
+                                <li><strong>Layers:</strong> 256 → 128 → 7 neurons</li>
+                                <li><strong>Dropout:</strong> 0.5 and 0.3</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="small mb-1">Training Strategy</h6>
+                            <ul class="small mb-0">
+                                <li><strong>Optimizer:</strong> Adam (lr=0.001)</li>
+                                <li><strong>Loss:</strong> Categorical Crossentropy</li>
+                                <li><strong>Batch:</strong> 32</li>
+                                <li><strong>Epochs:</strong> Up to 50</li>
+                                <li><strong>Validation:</strong> 20% split</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

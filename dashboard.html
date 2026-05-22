@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facial Emotion Detection Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body, html {
+            height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        .main-container {
+            height: calc(100vh - 56px);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            border-radius: 10px;
+            height: 100%;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .nav-link {
+            color: #333 !important;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .nav-link:hover {
+            color: #667eea !important;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            border-radius: 0 0 20px 20px;
+        }
+        .hero-section h1 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        .hero-section p {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        .feature-card {
+            height: 150px;
+            padding: 1rem;
+        }
+        .feature-card h5 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .feature-card p {
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .feature-card .btn {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+        }
+        .emotion-row {
+            margin-bottom: 1rem;
+        }
+        .emotion-card {
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 10px;
+            height: 80px;
+        }
+        .emotion-card span {
+            font-size: 1.5rem;
+        }
+        .emotion-card h6 {
+            font-size: 0.8rem;
+            margin: 0.25rem 0;
+        }
+        .navbar-brand {
+            font-size: 1rem;
+        }
+        .navbar {
+            height: 56px;
+        }
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+        }
+        .footer {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-smile text-primary"></i> Emotion Detection
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dataset_overview">Dataset</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/preprocessing">Preprocessing</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/feature_engineering">Feature Engineering</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/train_model">Model Training</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/real_time_detection">Real-time Detection</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/result_analysis">Analysis</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/xai_explanation">XAI</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="hero-section">
+            <div class="container text-center">
+                <h1 class="display-6 fw-bold mb-3">Real-time Facial Emotion Detection</h1>
+                <p class="lead mb-3">Advanced AI-powered emotion recognition using MobileNet with Transfer Learning</p>
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <div class="d-flex justify-content-center flex-wrap gap-2">
+                            <span class="badge bg-light text-dark p-1"><i class="fas fa-brain"></i> Deep Learning</span>
+                            <span class="badge bg-light text-dark p-1"><i class="fas fa-camera"></i> Real-time</span>
+                            <span class="badge bg-light text-dark p-1"><i class="fas fa-chart-line"></i> XAI</span>
+                            <span class="badge bg-light text-dark p-1"><i class="fas fa-mobile-alt"></i> MobileNet</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container my-3">
+            <div class="row g-2">
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card feature-card h-100 shadow-sm">
+                        <div class="card-body text-center p-2">
+                            <div class="feature-icon text-primary">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h5 class="card-title">Dataset</h5>
+                            <p class="card-text">35,685 images overview</p>
+                            <a href="/dataset_overview" class="btn btn-primary btn-sm">Explore</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card feature-card h-100 shadow-sm">
+                        <div class="card-body text-center p-2">
+                            <div class="feature-icon text-success">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <h5 class="card-title">Preprocessing</h5>
+                            <p class="card-text">Image processing steps</p>
+                            <a href="/preprocessing" class="btn btn-success btn-sm">View</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card feature-card h-100 shadow-sm">
+                        <div class="card-body text-center p-2">
+                            <div class="feature-icon text-info">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <h5 class="card-title">Features</h5>
+                            <p class="card-text">Deep learning extraction</p>
+                            <a href="/feature_engineering" class="btn btn-info btn-sm">Learn</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card feature-card h-100 shadow-sm">
+                        <div class="card-body text-center p-2">
+                            <div class="feature-icon text-warning">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <h5 class="card-title">Training</h5>
+                            <p class="card-text">MobileNet model training</p>
+                            <a href="/train_model" class="btn btn-warning btn-sm">Train</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card feature-card h-100 shadow-sm">
+                        <div class="card-body text-center p-2">
+                            <div class="feature-icon text-danger">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <h5 class="card-title">Detection</h5>
+                            <p class="card-text">Real-time emotion detection</p>
+                            <a href="/real_time_detection" class="btn btn-danger btn-sm">Start</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card feature-card h-100 shadow-sm">
+                        <div class="card-body text-center p-2">
+                            <div class="feature-icon text-secondary">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h5 class="card-title">Analysis</h5>
+                            <p class="card-text">Performance metrics</p>
+                            <a href="/result_analysis" class="btn btn-secondary btn-sm">View</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card feature-card h-100 shadow-sm">
+                        <div class="card-body text-center p-2">
+                            <div class="feature-icon text-purple" style="color: #9370DB;">
+                                <i class="fas fa-microscope"></i>
+                            </div>
+                            <h5 class="card-title">XAI</h5>
+                            <p class="card-text">SHAP & LIME explanations</p>
+                            <a href="/xai_explanation" class="btn btn-purple btn-sm" style="background-color: #9370DB; border-color: #9370DB;">Explain</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card gradient-bg h-100 shadow-sm">
+                        <div class="card-body text-center p-2">
+                            <div class="feature-icon">
+                                <i class="fas fa-smile"></i>
+                            </div>
+                            <h5 class="card-title">7 Emotions</h5>
+                            <p class="card-text">Facial expression categories</p>
+                            <div class="emotion-row">
+                                <div class="row g-1">
+                                    <div class="col-3">
+                                        <div class="emotion-card bg-light">
+                                            <span>😠</span>
+                                            <h6>Anger</h6>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="emotion-card bg-light">
+                                            <span>🤢</span>
+                                            <h6>Disgust</h6>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="emotion-card bg-light">
+                                            <span>😨</span>
+                                            <h6>Fear</h6>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="emotion-card bg-light">
+                                            <span>😊</span>
+                                            <h6>Happy</h6>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="emotion-card bg-light">
+                                            <span>😐</span>
+                                            <h6>Neutral</h6>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="emotion-card bg-light">
+                                            <span>😢</span>
+                                            <h6>Sad</h6>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="emotion-card bg-light">
+                                            <span>😲</span>
+                                            <h6>Surprise</h6>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container text-center">
+            <p>&copy; 2024 Facial Emotion Detection Dashboard. Built with Flask, MobileNet, and XAI.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
